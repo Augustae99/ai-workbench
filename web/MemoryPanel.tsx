@@ -6,6 +6,7 @@ import { CheckIcon, CopyIcon, FileUpIcon, MessagesSquareIcon, PlusIcon, XIcon } 
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { exportChunks, exportCoverage, MAX_CHUNKS, mergePicks, SOURCE_NAME, type ChatExport } from "../shared/chat-export";
+import { tr } from "./i18n";
 import { ASK_CLAUDE_PROMPT, IMPORT_MAX_INPUT, SOURCE_LABEL, type MemoryNote } from "../shared/memory";
 import { readImportFile } from "./import-files";
 
@@ -336,7 +337,7 @@ function ImportBox(props: { readonly inputRef: React.RefObject<HTMLTextAreaEleme
         <button
           className="press inline-flex shrink-0 items-center gap-1 rounded-lg bg-canvas px-2.5 py-1 text-[0.8rem] font-medium text-ink hover:bg-line"
           onClick={() => {
-            void navigator.clipboard.writeText(ASK_CLAUDE_PROMPT).then(() => {
+            void navigator.clipboard.writeText(tr(ASK_CLAUDE_PROMPT)).then(() => {
               setCopied(true);
               window.setTimeout(() => setCopied(false), 1800);
             });
@@ -351,7 +352,7 @@ function ImportBox(props: { readonly inputRef: React.RefObject<HTMLTextAreaEleme
 
       {picked ? (
         <div className="wb-reveal mt-3">
-          <p className="t-caption text-muted">挑出了 {picked.length} 条，不想记的点掉：</p>
+          <p className="t-caption text-muted">{`挑出了 ${picked.length} 条，不想记的点掉：`}</p>
           <ul className="mt-1.5 space-y-1">
             {picked.map((p, i) => (
               <li key={i}>
@@ -372,7 +373,7 @@ function ImportBox(props: { readonly inputRef: React.RefObject<HTMLTextAreaEleme
               算了
             </button>
             <button className="press rounded-lg bg-ink px-3.5 py-1.5 text-[0.8rem] font-semibold text-canvas" onClick={() => void save()} type="button">
-              记下这 {picked.filter((p) => p.on).length} 条
+              {`记下这 ${picked.filter((p) => p.on).length} 条`}
             </button>
           </div>
         </div>
@@ -383,7 +384,7 @@ function ImportBox(props: { readonly inputRef: React.RefObject<HTMLTextAreaEleme
               <div className="flex items-center gap-2">
                 <MessagesSquareIcon className="size-4 shrink-0 text-accent" />
                 <span className="min-w-0 flex-1 truncate text-[0.867rem] font-medium text-ink">
-                  {SOURCE_NAME[bundle.data.source]} 的聊天记录
+                  {`${SOURCE_NAME[bundle.data.source]} 的聊天记录`}
                   {bundle.data.conversations > 0 ? ` · ${bundle.data.conversations} 段对话` : ""}
                   {bundle.data.mine.length > 0 ? ` · 你说过 ${bundle.data.mine.length.toLocaleString()} 句` : ""}
                 </span>
@@ -438,7 +439,7 @@ function ImportBox(props: { readonly inputRef: React.RefObject<HTMLTextAreaEleme
               />
             </label>
             <span className="flex-1" />
-            {saved !== null ? <span className="t-caption text-ok">记下了 {saved} 条</span> : null}
+            {saved !== null ? <span className="t-caption text-ok">{`记下了 ${saved} 条`}</span> : null}
             <button
               className="press rounded-lg bg-ink px-3.5 py-1.5 text-[0.8rem] font-semibold text-canvas disabled:opacity-40"
               disabled={busy || reading || (!bundle && !text.trim())}

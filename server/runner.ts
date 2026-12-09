@@ -13,6 +13,7 @@ import type { AgentRole, RunnerKind } from "../shared/types";
 import { abortError, isAbortError } from "./running";
 import { clearAiAuthFailed, markAiAuthFailed, readKeys, readRawConfig, saveQuota } from "./store";
 import { parseClaudeRateLimit } from "../shared/quota";
+import { withReplyLanguage } from "../shared/i18n";
 
 const exec = promisify(execFile);
 const userShell = process.env.SHELL || "/bin/zsh";
@@ -600,7 +601,8 @@ function safely(fn: () => void) {
 
 async function runRoleTurnInner(params: RoleTurnParams): Promise<RunResult> {
   const started = Date.now();
-  const { role, prompt, system, cwd, timeoutSeconds } = params;
+  const { role, prompt, cwd, timeoutSeconds } = params;
+  const system = withReplyLanguage(params.system, readRawConfig().replyLanguage);
   const runner: RunnerKind = params.forceDemo ? "demo" : role.runner;
 
   if (runner === "demo") {

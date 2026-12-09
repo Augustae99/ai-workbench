@@ -76,7 +76,7 @@ export function ArchivedGroup(props: RowActions & { readonly sessions: ReadonlyA
         type="button"
       >
         <ChevronDownIcon className={`size-3.5 transition-transform duration-200 ${open ? "" : "-rotate-90"}`} />
-        归档 · {props.sessions.length}
+        {`归档 · ${props.sessions.length}`}
       </button>
       {open ? (
         <ul className="mt-0.5 space-y-0.5">
@@ -281,7 +281,7 @@ function TaskRow(props: RowActions & { readonly session: TaskSession }) {
             </>
           ) : (
             <div className="p-2">
-              <p className="text-[0.8rem] leading-snug text-ink">删掉「{s.title}」？</p>
+              <p className="text-[0.8rem] leading-snug text-ink">{`删掉「${s.title}」？`}</p>
               <p className="t-caption mt-1 text-muted">{deleteWarning(s)}</p>
               <div className="mt-2.5 flex gap-1.5">
                 <button

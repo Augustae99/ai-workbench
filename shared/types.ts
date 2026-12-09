@@ -353,6 +353,9 @@ export interface CustomEndpointConfig {
 export type SidebarWidget = "team" | "usage";
 export const SIDEBAR_WIDGETS: ReadonlyArray<SidebarWidget> = ["team", "usage"];
 
+export type UiLanguage = "zh" | "en";
+export type UiLanguagePref = "system" | UiLanguage;
+
 export interface WorkbenchConfig {
   readonly workspacePath: string;
   readonly gateCommand: string;
@@ -382,6 +385,10 @@ export interface WorkbenchConfig {
   readonly rewardHints?: boolean;
   /** 开礼盒、过关时的小音效；默认开。 */
   readonly rewardSound?: boolean;
+  /** 界面语言：跟随系统 / 中文 / English。 */
+  readonly language?: UiLanguagePref;
+  /** 界面实际用的语言（页面算好后告诉服务器），AI 交给用户的东西用这种语言写。 */
+  readonly replyLanguage?: UiLanguage;
   /** 项目文件夹就是 AI 工作台自己的源码。 */
   readonly workspaceIsWorkbench?: boolean;
   /** 哪家 AI 最近登录失败（时间戳）；跑成功一次就清掉。 */

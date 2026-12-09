@@ -9,6 +9,8 @@ import type { ProviderKey } from "../shared/usage";
 import { ProviderIcon } from "./BrandIcon";
 import { PhonePanel } from "./PhonePanel";
 import { SafetyPanel } from "./SafetyPanel";
+import type { UiLanguagePref } from "../shared/types";
+import { applyLanguagePref, resolvedFor } from "./i18n";
 
 /** 保存设置；没存上就抛出一句能直接给用户看的话。 */
 export async function postConfig(payload: Record<string, unknown>): Promise<void> {
@@ -70,6 +72,12 @@ const SEATS: ReadonlyArray<SeatSpec> = [
     keyProvider: "openai",
     keyHint: "sk-…",
   },
+];
+
+const LANGUAGES: ReadonlyArray<readonly [UiLanguagePref, string]> = [
+  ["system", "跟随系统"],
+  ["zh", "中文"],
+  ["en", "English"],
 ];
 
 const THEMES: ReadonlyArray<readonly [ThemeMode, string]> = [
@@ -190,9 +198,28 @@ export function Settings(props: {
             <PhonePanel />
           </Group>
 
+          <div className="mt-6">
+            <Row label="语言">
+              <div className="flex gap-1 rounded-xl bg-fill p-1">
+                {LANGUAGES.map(([value, label]) => (
+                  <button
+                    aria-pressed={(config.language ?? "system") === value}
+                    className="press rounded-lg px-3 py-1 text-[0.8rem] text-muted aria-pressed:bg-elevated aria-pressed:font-medium aria-pressed:text-ink aria-pressed:shadow-sm"
+                    key={value}
+                    onClick={() => {
+                      void save({ language: value, replyLanguage: resolvedFor(value) }).then(() => applyLanguagePref(value));
+                    }}
+                    type="button"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </Row>
+          </div>
           <button
             aria-expanded={more}
-            className="press mt-6 inline-flex items-center gap-1 text-[0.8rem] text-muted hover:text-ink"
+            className="press mt-4 inline-flex items-center gap-1 text-[0.8rem] text-muted hover:text-ink"
             onClick={() => setMore((v) => !v)}
             type="button"
           >

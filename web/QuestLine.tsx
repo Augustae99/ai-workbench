@@ -17,10 +17,10 @@ export function QuestLine(props: { readonly sessions: ReadonlyArray<TaskSession>
       type="button"
     >
       <span className="t-caption flex items-baseline gap-1.5 text-muted">
-        <span className="font-semibold text-ink tabular-nums">第 {p.cleared} 关</span>
+        <span className="font-semibold text-ink tabular-nums">{`第 ${p.cleared} 关`}</span>
         <span className="text-accent">{bar.rank}</span>
         <span className="ml-auto flex items-center gap-2">
-          {p.thisWeek > 0 ? <span className="tabular-nums">这周 {p.thisWeek} 关</span> : null}
+          {p.thisWeek > 0 ? <span className="tabular-nums">{`这周 ${p.thisWeek} 关`}</span> : null}
           <BoxPip sessions={props.sessions} wardrobe={props.wardrobe} />
           <StreakFlame sessions={props.sessions} />
         </span>

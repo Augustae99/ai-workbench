@@ -98,7 +98,7 @@ export function WardrobeSection(props: {
     <section aria-label="装扮" className="mt-4">
       <h3 className="t-caption mb-1.5 flex items-baseline font-medium text-muted">
         <span>
-          装扮 · {w.owned.length}/{SKINS.length}
+          {`装扮 · ${w.owned.length}/${SKINS.length}`}
         </span>
         {w.wearing ? (
           <button className="press ml-auto text-accent hover:underline" onClick={() => void wear("")} type="button">

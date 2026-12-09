@@ -129,7 +129,7 @@ export function PlayPanel(props: {
           </ul>
 
           <h3 className="t-caption mt-4 mb-1.5 font-medium text-muted">
-            徽章 · {earned.size}/{BADGES.length}
+            {`徽章 · ${earned.size}/${BADGES.length}`}
           </h3>
           <ul className="grid grid-cols-4 gap-1.5 sm:grid-cols-4">
             {BADGES.map((b) => {
@@ -174,7 +174,7 @@ function SeatRow(props: { readonly seat: SeatKey; readonly level: SeatLevel }) {
           <span className="font-semibold">{SEAT_NAME[props.seat]}</span>
           <span className="wb-lv">Lv.{l.level}</span>
           <span className="text-muted">{l.title}</span>
-          <span className="t-caption ml-auto tabular-nums text-muted">干完 {l.done} 块</span>
+          <span className="t-caption ml-auto tabular-nums text-muted">{`干完 ${l.done} 块`}</span>
         </p>
         <div aria-hidden="true" className="wb-xp mt-1" style={{ height: 4 }}>
           <span className="block h-full rounded-full bg-accent" style={{ width: `${Math.round(l.progress * 100)}%` }} />
@@ -385,7 +385,7 @@ export function WeeklyReportCard(props: {
             <div className="min-w-0 flex-1">
               <p className="t-caption text-muted">本周最忙</p>
               <p className="text-[0.933rem] font-semibold text-ink">
-                {SEAT_NAME[r.mvp.seat]} · 干了 {r.mvp.pieces} 块
+                {`${SEAT_NAME[r.mvp.seat]} · 干了 ${r.mvp.pieces} 块`}
               </p>
             </div>
           </div>
@@ -402,7 +402,7 @@ export function WeeklyReportCard(props: {
           >
             <TrophyIcon aria-hidden="true" className="size-5 shrink-0 text-[#d39400]" />
             <div className="min-w-0 flex-1">
-              <p className="t-caption text-muted">最好的一件 · {r.best.why}</p>
+              <p className="t-caption text-muted">{`最好的一件 · ${r.best.why}`}</p>
               <p className="truncate text-[0.933rem] font-semibold text-ink">{r.best.title}</p>
             </div>
           </button>

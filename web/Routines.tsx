@@ -185,7 +185,7 @@ function RoutineRow(props: {
         <ClockIcon aria-hidden="true" className={`size-3.5 shrink-0 ${r.enabled ? "text-accent" : "text-muted"}`} />
         <span className={`min-w-0 flex-1 truncate text-[0.867rem] ${r.enabled ? "" : "text-muted"}`}>{r.title}</span>
         {missed ? (
-          <span className="t-caption shrink-0 text-warn">{slotLabel(missed, Date.now())} 没做</span>
+          <span className="t-caption shrink-0 text-warn">{`${slotLabel(missed, Date.now())} 没做`}</span>
         ) : (
           <span className="t-caption shrink-0 text-muted">{when}</span>
         )}
@@ -247,7 +247,7 @@ function RoutineRow(props: {
             />
           ) : (
             <div className="p-2">
-              <p className="text-[0.8rem] leading-snug text-ink">不再定时做「{r.title}」？</p>
+              <p className="text-[0.8rem] leading-snug text-ink">{`不再定时做「${r.title}」？`}</p>
               <p className="t-caption mt-1 text-muted">以前做出来的都还在。</p>
               <div className="mt-2.5 flex gap-1.5">
                 <button

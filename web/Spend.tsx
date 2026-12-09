@@ -341,7 +341,7 @@ export function SpendPanel(props: {
                     </div>
                   </header>
                   <div className="mt-2.5 flex items-baseline justify-between text-ink" style={{ fontSize: T.row }}>
-                    <span>{PERIOD_LABEL[periodKey]}花出去</span>
+                    <span>{`${PERIOD_LABEL[periodKey]}花出去`}</span>
                     <span className="font-semibold tabular-nums">{yuan(total)}</span>
                   </div>
                   {period.byProvider.length > 0 ? (
@@ -360,7 +360,7 @@ export function SpendPanel(props: {
                             <span className="flex-1 text-ink">{p.label}</span>
                             <span className="text-ink tabular-nums">
                               {p.paid > 0 ? yuan(p.paid) : `包月 · 相当于 ${yuan(p.subValue)}`}
-                              {p.subValue > 0 && p.paid > 0 ? <span className="text-muted"> · 另有包月相当于 {yuan(p.subValue)}</span> : null}
+                              {p.subValue > 0 && p.paid > 0 ? <span className="text-muted">{` · 另有包月相当于 ${yuan(p.subValue)}`}</span> : null}
                             </span>
                           </li>
                         ))}
@@ -373,7 +373,7 @@ export function SpendPanel(props: {
                     </>
                   ) : (
                     <p className="mt-1 text-muted" style={{ fontSize: T.small }}>
-                      {PERIOD_LABEL[periodKey]}还没花钱。
+                      {`${PERIOD_LABEL[periodKey]}还没花钱。`}
                     </p>
                   )}
                   {top.length > 0 ? (
@@ -394,7 +394,7 @@ export function SpendPanel(props: {
                               type="button"
                             >
                               <span className="min-w-0 flex-1 truncate text-ink">{t.title}</span>
-                              <span className="shrink-0 text-ink tabular-nums">{t.paid > 0 ? yuan(t.paid) : <span className="text-muted">相当于 {yuan(t.subValue)}</span>}</span>
+                              <span className="shrink-0 text-ink tabular-nums">{t.paid > 0 ? yuan(t.paid) : <span className="text-muted">{`相当于 ${yuan(t.subValue)}`}</span>}</span>
                             </button>
                           </li>
                         ))}

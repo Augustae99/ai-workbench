@@ -159,7 +159,7 @@ export function PhonePanel() {
           ) : null}
         </div>
       ) : info && info.devices.length > 0 ? (
-        <p className="mt-1.5 text-[0.733rem] text-muted">关着时手机连不进来；连过的 {info.devices.length} 台设备再打开后不用重新扫。</p>
+        <p className="mt-1.5 text-[0.733rem] text-muted">{`关着时手机连不进来；连过的 ${info.devices.length} 台设备再打开后不用重新扫。`}</p>
       ) : null}
     </section>
   );

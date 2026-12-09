@@ -22,7 +22,7 @@ export function SafetyNotice(props: { readonly onOpen: () => void }) {
   return (
     <button className="press inline-flex items-center gap-1 text-warn hover:underline" onClick={props.onOpen} type="button">
       <ShieldAlertIcon className="size-3.5" />
-      {headline}，去弄好
+      {`${headline}，去弄好`}
     </button>
   );
 }

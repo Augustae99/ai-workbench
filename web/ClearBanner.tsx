@@ -80,8 +80,8 @@ export function ClearBanner(props: {
         <div className="min-w-0 flex-1">
           <p className="wb-clear-kicker">{levelUp ? "升级了" : "任务完成"}</p>
           <p className="wb-clear-title">
-            第 {shown.level} 关通过
-            {levelUp ? <span className="wb-clear-rank">解锁「{shown.title}」</span> : null}
+            {`第 ${shown.level} 关通过`}
+            {levelUp ? <span className="wb-clear-rank">{`解锁「${shown.title}」`}</span> : null}
           </p>
           <div aria-hidden="true" className="wb-xp">
             <span className="wb-xp-fill" style={{ ["--from" as string]: shown.before, ["--to" as string]: shown.after }} />

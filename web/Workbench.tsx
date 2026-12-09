@@ -255,7 +255,7 @@ export function Workbench(props: {
             found.length > 0 ? (
               <TaskGroup {...rowProps} currentWorkspace={spaces.current} label={`搜到 ${found.length} 条`} sessions={found.slice(0, 50)} />
             ) : (
-              <p className="t-footnote px-2 pt-3 text-muted">没搜到「{query.trim()}」，换个词试试。</p>
+              <p className="t-footnote px-2 pt-3 text-muted">{`没搜到「${query.trim()}」，换个词试试。`}</p>
             )
           ) : mine.length === 0 ? (
             <p className="t-footnote px-2 pt-2 text-muted">
@@ -488,8 +488,7 @@ function HomeView(props: {
             <h2 className="text-[0.867rem] font-semibold text-ink">最近交来的</h2>
             {home.week ? (
               <p className="t-caption tabular-nums text-muted">
-                这周交了 {home.week.delivered} 样 · 一共干了 {durationText(home.week.workMs)}
-                {home.week.costCny > 0 ? ` · 花了 ${formatCny(home.week.costCny)}` : ""}
+                {`这周交了 ${home.week.delivered} 样 · 一共干了 ${durationText(home.week.workMs)}${home.week.costCny > 0 ? ` · 花了 ${formatCny(home.week.costCny)}` : ""}`}
               </p>
             ) : null}
           </div>
@@ -806,8 +805,8 @@ function PieceList(props: { readonly session: TaskSession; readonly roles: Reado
       {pieces.map((p, i) => (
         <div key={i}>
           <p className="text-[0.8rem] text-muted">
-            <span className="font-medium text-ink">{p.worker}</span> 做：{p.task.length > 60 ? `${p.task.slice(0, 60)}…` : p.task}
-            <span className="ml-1">· {p.checker} 查</span>
+            <span className="font-medium text-ink">{p.worker}</span>{` 做：${p.task.length > 60 ? `${p.task.slice(0, 60)}…` : p.task}`}
+            <span className="ml-1">{`· ${p.checker} 查`}</span>
           </p>
           {p.live || p.doing ? (
             <div aria-live="polite" className="wb-live mt-1.5 rounded-xl bg-fill px-3 py-2 text-[0.8rem] leading-relaxed text-ink">
@@ -1043,7 +1042,7 @@ function ResultCard(props: {
         />
       ) : result.kind === "files" ? (
         <p className="mt-3 text-[1rem] text-ink">
-          改好了 {result.files.length} 个文件{waiting ? "，还在副本里，收下后才放进你的项目。" : "。"}
+          {`改好了 ${result.files.length} 个文件${waiting ? "，还在副本里，收下后才放进你的项目。" : "。"}`}
         </p>
       ) : null}
       {result.kind === "files" ? <Preview session={session} files={result.files} /> : null}
@@ -1236,7 +1235,7 @@ function Composer(props: {
           <div aria-live="polite" className="wb-suggest wb-card mb-2 px-4 py-3">
             <p className="t-caption flex items-center gap-1 text-muted">
               <SparklesIcon className="size-3.5 text-accent" />
-              帮你说清楚了 · {suggestion.by} 改写，还没发出去
+              {`帮你说清楚了 · ${suggestion.by} 改写，还没发出去`}
             </p>
             <p className="mt-1.5 text-[0.933rem] leading-relaxed whitespace-pre-wrap text-ink">{suggestion.text}</p>
             <div className="mt-2.5 flex gap-2">

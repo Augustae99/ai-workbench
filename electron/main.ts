@@ -24,6 +24,7 @@ import { migrateKeysToEncrypted, readRawConfig, readSessions } from "../server/s
 import { canOpenDirectly, resolveInProject, resultRoot } from "../shared/delivery";
 import { inferSessionWorkspacePath } from "../server/rework";
 import { miniPlacement, MINI_SIZE, type MiniState } from "../shared/mini";
+import { resolveLanguage, toEnglish } from "../shared/i18n";
 import { trayBitmap, trayFrame, trayTitle, type TrayMood } from "../shared/tray-art";
 
 app.setPath("userData", process.env.AI_WORKBENCH_DATA_DIR ?? join(app.getPath("appData"), "AI Workbench"));
@@ -76,6 +77,17 @@ function readTrayState() {
   }
 }
 
+/** 菜单、提示框跟着界面语言走。 */
+function tr(text: string): string {
+  let pref: "system" | "zh" | "en" = "system";
+  try {
+    pref = readRawConfig().language;
+  } catch {
+    // 读不到设置就跟系统。
+  }
+  return resolveLanguage(pref, app.getLocale()) === "en" ? toEnglish(text) : text;
+}
+
 function buildTrayMenu() {
   const state = readTrayState();
   const headline = !state
@@ -86,13 +98,13 @@ function buildTrayMenu() {
         ? `正在做：${state.title}`
         : "现在没有活在做";
   return Menu.buildFromTemplate([
-    { label: headline.length > 40 ? `${headline.slice(0, 40)}…` : headline, enabled: false },
+    { label: tr(headline.length > 40 ? `${headline.slice(0, 40)}…` : headline), enabled: false },
     { type: "separator" },
-    { label: "新任务…", accelerator: "CommandOrControl+Shift+Space", click: () => quickAsk() },
-    { label: "打开工作台", click: () => showMainWindow() },
-    { label: miniWindow?.isVisible() ? "隐藏小面板" : "显示小面板", click: () => toggleMini() },
+    { label: tr("新任务…"), accelerator: "CommandOrControl+Shift+Space", click: () => quickAsk() },
+    { label: tr("打开工作台"), click: () => showMainWindow() },
+    { label: tr(miniWindow?.isVisible() ? "隐藏小面板" : "显示小面板"), click: () => toggleMini() },
     { type: "separator" },
-    { label: "退出 AI 工作台", role: "quit" },
+    { label: tr("退出 AI 工作台"), role: "quit" },
   ]);
 }
 
@@ -100,7 +112,7 @@ function buildTrayMenu() {
 function createTray() {
   if (tray) return;
   tray = new Tray(trayImage(-1));
-  tray.setToolTip("AI 工作台");
+  tray.setToolTip(tr("AI 工作台"));
   tray.on("click", () => tray?.popUpContextMenu(buildTrayMenu()));
   tray.on("right-click", () => tray?.popUpContextMenu(buildTrayMenu()));
   let shown = Number.NaN;
@@ -108,13 +120,13 @@ function createTray() {
     const state = readTrayState();
     trayMood = state?.mood ?? "idle";
     tray?.setTitle(trayTitle(state?.waitingCount ?? 0), { fontType: "monospacedDigit" });
-    tray?.setToolTip(
+    tray?.setToolTip(tr(
       state?.waitingCount
         ? `AI 工作台：${state.waitingCount} 件等你看`
         : state?.mood === "working"
           ? `AI 工作台：正在做「${state.title}」`
           : "AI 工作台",
-    );
+    ));
   };
   refresh();
   setInterval(refresh, 3000);
@@ -336,8 +348,8 @@ ipcMain.on("desktop:notify", (event, payload: { title?: string; body?: string; s
   if (win?.isFocused()) return;
   if (!Notification.isSupported()) return;
   const notification = new Notification({
-    title: payload.title?.slice(0, 80) || "AI 工作台",
-    body: payload.body?.slice(0, 180) || "",
+    title: tr(payload.title?.slice(0, 80) || "AI 工作台"),
+    body: tr(payload.body?.slice(0, 180) || ""),
   });
   notification.on("click", () => {
     showMainWindow();
@@ -436,11 +448,11 @@ app.on("before-quit", (event) => {
   event.preventDefault();
   const choice = dialog.showMessageBoxSync({
     type: "question",
-    buttons: ["停掉再退出", "先不退出"],
+    buttons: [tr("停掉再退出"), tr("先不退出")],
     defaultId: 0,
     cancelId: 1,
-    message: `还有 ${running} 件活在做`,
-    detail: "退出会让它们停下，这次没做完的不会动你的项目。下次打开可以说「接着做」。",
+    message: tr(`还有 ${running} 件活在做`),
+    detail: tr("退出会让它们停下，这次没做完的不会动你的项目。下次打开可以说「接着做」。"),
   });
   if (choice !== 0) return;
   quitting = true;

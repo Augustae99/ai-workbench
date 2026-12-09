@@ -1299,6 +1299,8 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse) {
           autoModelUpgrade?: boolean;
           rewardHints?: boolean;
           rewardSound?: boolean;
+          language?: string;
+          replyLanguage?: string;
           showHud?: boolean;
           sidebarWidgets?: unknown;
           appearance?: AppearanceSettings;
@@ -1336,6 +1338,8 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse) {
           ...(body.autoModelUpgrade !== undefined ? { autoModelUpgrade: body.autoModelUpgrade === true } : {}),
           ...(body.rewardHints !== undefined ? { rewardHints: body.rewardHints !== false } : {}),
           ...(body.rewardSound !== undefined ? { rewardSound: body.rewardSound !== false } : {}),
+          ...(body.language === "system" || body.language === "zh" || body.language === "en" ? { language: body.language } : {}),
+          ...(body.replyLanguage === "zh" || body.replyLanguage === "en" ? { replyLanguage: body.replyLanguage } : {}),
           ...(body.showHud !== undefined ? { showHud: Boolean(body.showHud) } : {}),
           ...(body.sidebarWidgets !== undefined
             ? { sidebarWidgets: sanitizeSidebarWidgets(body.sidebarWidgets) }

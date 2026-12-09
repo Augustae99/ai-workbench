@@ -246,7 +246,7 @@ function WorkspaceEditor(props: {
     <div className="wb-menu absolute top-full right-2 left-2 z-30 mt-1 rounded-xl p-3 text-left" role="dialog" aria-label={w ? `改「${w.name}」` : "新建工作区"}>
       {confirmDelete && w ? (
         <div>
-          <p className="text-[0.833rem] leading-snug text-ink">删掉「{w.name}」？</p>
+          <p className="text-[0.833rem] leading-snug text-ink">{`删掉「${w.name}」？`}</p>
           <p className="t-caption mt-1 text-muted">
             {props.count > 0 ? `里面的 ${props.count} 条任务挪回「工作」，` : ""}文件夹里的东西一点不动。
           </p>

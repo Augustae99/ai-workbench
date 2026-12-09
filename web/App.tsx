@@ -13,6 +13,7 @@ import { Mini } from "./Mini";
 import { useSyncIconPrefs } from "./icon-prefs";
 import { Settings } from "./Settings";
 import { Workbench } from "./Workbench";
+import { applyLanguagePref, cachedLanguagePref, resolvedFor } from "./i18n";
 
 /** 手机扫码连进来：只当遥控器（派活、看进度、收下、再改改），设置都在电脑上改。 */
 const ON_PHONE = isRemoteHost(window.location.hostname);
@@ -84,6 +85,22 @@ export function App() {
       }),
     [],
   );
+
+  // 语言：服务器上存的为准；AI 交给你的东西用界面实际显示的语言写。
+  const langPref = snap?.config.language;
+  const replyLang = snap?.config.replyLanguage;
+  useEffect(() => {
+    if (!langPref || IS_MINI) return;
+    const want = resolvedFor(langPref);
+    if (!ON_PHONE && replyLang !== want) {
+      void fetch("/api/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ replyLanguage: want }),
+      }).catch(() => undefined);
+    }
+    if (langPref !== cachedLanguagePref()) applyLanguagePref(langPref);
+  }, [langPref, replyLang]);
 
   const appearance = snap?.config.appearance;
   // 穿着的装扮（礼盒和通关提示关掉时，一律回默认样子）。

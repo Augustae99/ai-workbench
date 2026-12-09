@@ -559,6 +559,8 @@ interface StoredConfig {
   autoModelUpgrade?: boolean;
   rewardHints?: boolean;
   rewardSound?: boolean;
+  language?: "system" | "zh" | "en";
+  replyLanguage?: "zh" | "en";
 }
 
 function defaultWorkspacePath(): string {
@@ -705,6 +707,8 @@ export function readRawConfig(): Required<StoredConfig> {
     autoModelUpgrade: saved.autoModelUpgrade === true,
     rewardHints: saved.rewardHints !== false,
     rewardSound: saved.rewardSound !== false,
+    language: saved.language === "zh" || saved.language === "en" ? saved.language : "system",
+    replyLanguage: saved.replyLanguage === "en" ? "en" : "zh",
   };
 }
 
@@ -749,6 +753,8 @@ export function buildPublicConfig(cliInstalled: WorkbenchConfig["cliInstalled"])
     autoModelUpgrade: raw.autoModelUpgrade,
     rewardHints: raw.rewardHints,
     rewardSound: raw.rewardSound,
+    language: raw.language,
+    replyLanguage: raw.replyLanguage,
     workspaceIsWorkbench: isWorkbenchSource(raw.workspacePath),
     customIcons: readCustomIcons(),
   };
