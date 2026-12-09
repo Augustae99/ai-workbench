@@ -1,0 +1,22 @@
+# 依赖与构建产物（可由 npm install / npm run build 重新生成）
+node_modules/
+dist/
+dist-electron/
+
+# 打包产物（DMG 很大，不进版本库）
+release/
+
+# 运行期数据：会话、账本、白板、小本子、API Key
+.workbench-data/
+.workbench-worktrees/
+
+# 杂项
+.DS_Store
+*.log
+*.tmp
+
+# 评测原始结果（保留 BENCHMARK.md 摘要即可）
+benchmark/results/
+
+# 本机工具设置
+.claude/

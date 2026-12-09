@@ -1,0 +1,2640 @@
+@import "tailwindcss";
+
+/*
+ * 设计规范（苹果极简）：
+ * - 颜色全部是“令牌”，外观设置（appearance.ts）会按用户选的配色实时覆盖；
+ * - 状态只有四种颜色：在干＝强调色，等你＝橙，出错＝红，完成＝绿，空闲＝灰；
+ * - 小字对比度 ≥ 4.5:1；深色、减少动态效果、减少透明度、增强对比度都有处理。
+ */
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --color-canvas: light-dark(#ffffff, #1c1c1e);
+  --color-side: light-dark(#f5f5f7, #232325);
+  --color-elevated: light-dark(#ffffff, #2c2c2e);
+  --color-ink: light-dark(#1d1d1f, #f5f5f7);
+  --color-muted: light-dark(#6e6e73, #a1a1a6);
+  --color-line: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12));
+  --color-fill: light-dark(rgb(0 0 0 / 0.045), rgb(255 255 255 / 0.07));
+  --color-accent: light-dark(#0071e3, #0a84ff);
+  --color-accent-ink: #ffffff;
+  --color-ok: light-dark(#1a7f37, #30d158);
+  --color-warn: light-dark(#b25000, #ffb340);
+  --color-danger: light-dark(#c4261d, #ff6961);
+}
+
+:root {
+  color-scheme: light dark;
+  font-size: var(--wb-font-size, 15px);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  color: var(--color-ink);
+  background: var(--color-canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "palt" 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+/* 桌面版开了系统毛玻璃时，窗口背后透明，由各区域自己上色 */
+html.wb-vibrant,
+html.wb-vibrant body {
+  background: transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ---------- 字号层级：大字收紧字距，小字略放松 ---------- */
+.t-large {
+  font-size: 1.9rem;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.022em;
+}
+.t-title {
+  font-size: 1.2rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+.t-headline {
+  font-size: 0.933rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.t-callout {
+  font-size: 0.867rem;
+  line-height: 1.45;
+}
+.t-footnote {
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.t-caption {
+  font-size: 0.733rem;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+}
+.t-section {
+  font-size: 0.733rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-muted);
+}
+
+/* ---------- 侧边栏：系统侧栏材质 ---------- */
+.wb-sidebar {
+  background: var(--color-side);
+}
+html.wb-vibrant .wb-sidebar {
+  /* 只透一点：深色壁纸下灰字仍要 ≥ 4.5:1 */
+  background: color-mix(in srgb, var(--color-side) 88%, transparent);
+}
+.wb-main {
+  background: var(--color-canvas);
+}
+
+.wb-row {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: 10px;
+  padding: 0.42rem 0.6rem;
+  text-align: left;
+  color: var(--color-ink);
+  transition: background-color 120ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wb-row:hover {
+    background: var(--color-fill);
+  }
+}
+.wb-row[aria-current="page"] {
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+/* ---------- 卡片与输入框 ---------- */
+.wb-card {
+  border-radius: 18px;
+  background: var(--color-elevated);
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 8px 24px -12px rgb(0 0 0 / 0.12);
+}
+.wb-composer {
+  border-radius: 22px;
+  background: var(--color-elevated);
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    0 2px 6px rgb(0 0 0 / 0.04),
+    0 16px 40px -16px rgb(0 0 0 / 0.18);
+  transition: box-shadow 160ms ease-out;
+}
+.wb-composer:focus-within {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 60%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--color-accent) 16%, transparent),
+    0 16px 40px -16px rgb(0 0 0 / 0.2);
+}
+.wb-field {
+  border-radius: 9px;
+  background: var(--color-fill);
+  color: var(--color-ink);
+}
+.wb-field::placeholder {
+  color: var(--color-muted);
+}
+
+/* 内容滚到底部输入框下面时，渐隐而不是画一条硬线 */
+.wb-scroll-fade {
+  background: linear-gradient(to bottom, transparent, var(--color-canvas) 40%);
+}
+
+/* ---------- 状态点：在干 / 等你 / 出错 / 完成 / 空闲 ---------- */
+.wb-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--color-muted);
+  opacity: 0.55;
+}
+.wb-dot[data-state="working"] {
+  background: var(--color-accent);
+  opacity: 1;
+}
+.wb-dot[data-state="working"]::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 1.5px solid var(--color-accent);
+  animation: wb-pulse 1.6s ease-out infinite;
+}
+.wb-dot[data-state="waiting"] {
+  background: var(--color-warn);
+  opacity: 1;
+}
+.wb-dot[data-state="error"] {
+  background: var(--color-danger);
+  opacity: 1;
+}
+.wb-dot[data-state="done"] {
+  background: var(--color-ok);
+  opacity: 0.9;
+}
+
+@keyframes wb-pulse {
+  from {
+    opacity: 0.7;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+/* 团队头像外圈 = HUD 状态环 */
+.wb-ring {
+  box-shadow: 0 0 0 2px var(--color-side), 0 0 0 3.5px var(--color-line);
+  transition: box-shadow 200ms ease-out;
+}
+.wb-ring[data-state="working"] {
+  box-shadow: 0 0 0 2px var(--color-side), 0 0 0 3.5px var(--color-accent);
+}
+.wb-ring[data-state="waiting"] {
+  box-shadow: 0 0 0 2px var(--color-side), 0 0 0 3.5px var(--color-warn);
+}
+.wb-ring[data-state="error"] {
+  box-shadow: 0 0 0 2px var(--color-side), 0 0 0 3.5px var(--color-danger);
+}
+
+/* 苹果式开关（原生 checkbox，键盘和读屏都能用） */
+.wb-switch {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 38px;
+  height: 22px;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--color-ink) 18%, transparent);
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+.wb-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.wb-switch:checked {
+  background: var(--color-ok);
+}
+.wb-switch:checked::after {
+  transform: translateX(16px);
+}
+.wb-switch:focus-visible {
+  outline: 3px solid color-mix(in oklab, var(--color-accent) 55%, transparent);
+  outline-offset: 2px;
+}
+@media (prefers-contrast: more) {
+  .wb-switch {
+    border: 1px solid var(--color-ink);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-switch,
+  .wb-switch::after {
+    transition: none;
+  }
+}
+
+/* AI 品牌小图标：干活时图形轻轻呼吸，出错时轻微提示，其余静止。 */
+.wb-brand-glyph {
+  transform-origin: center;
+}
+.wb-brand[data-state="working"] .wb-brand-glyph {
+  animation: wb-brand-breathe 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.wb-brand[data-state="working"]::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  border: 1.5px solid transparent;
+  border-top-color: var(--color-accent);
+  animation: wb-brand-orbit 1.1s linear infinite;
+}
+@keyframes wb-brand-breathe {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.86); opacity: 0.78; }
+}
+@keyframes wb-brand-orbit {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-brand[data-state="working"] .wb-brand-glyph,
+  .wb-brand[data-state="working"]::after {
+    animation: none;
+  }
+  .wb-brand[data-state="working"]::after {
+    border-color: var(--color-accent);
+  }
+}
+
+/* ---------- 各家 AI 的二创 logo（0.16）：平时慢慢动，干活时动得更快 ---------- */
+.wb-logo {
+  --tempo: 1;
+  overflow: visible;
+}
+.wb-logo[data-state="working"] {
+  --tempo: 0.4;
+}
+/* 只给会动的部件设旋转中心；带 transform 属性的静态部件（比如花瓣）保持原样。 */
+.wb-logo [class^="l-"] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.wb-logo .l-spin,
+.wb-logo .l-spin-slow,
+.wb-logo .l-orbit,
+.wb-logo .l-step-spin {
+  transform-box: view-box;
+  transform-origin: 16px 16px;
+}
+.wb-logo .l-eyes {
+  animation: l-blink 3.6s infinite;
+}
+/* Claude 小怪物：蹦一蹦、左右张望、轮流挥手；干活时迈腿跑。 */
+.wb-logo .l-hop {
+  transform-origin: center bottom;
+  animation: l-hop calc(2.4s * var(--tempo)) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.wb-logo .l-look {
+  animation:
+    l-blink 3.6s infinite,
+    l-look 7.2s steps(1, end) infinite;
+}
+.wb-logo .l-arm {
+  transform-origin: center bottom;
+  animation: l-wave calc(2.4s * var(--tempo)) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.wb-logo .l-arm-r {
+  animation-delay: -1.2s;
+}
+.wb-logo[data-state="working"] .l-leg-a {
+  animation: l-step 0.5s steps(2, jump-none) infinite;
+}
+.wb-logo[data-state="working"] .l-leg-b {
+  animation: l-step 0.5s steps(2, jump-none) infinite reverse;
+}
+/* DeepSeek 小鲸鱼：一沉一浮、摆尾、隔一会儿喷水。 */
+.wb-logo .l-swim {
+  animation: l-swim calc(2.8s * var(--tempo)) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.wb-logo .l-tail {
+  transform-origin: left center;
+  animation: l-tail calc(1.6s * var(--tempo)) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.wb-logo .l-fin {
+  transform-origin: top left;
+  animation: l-tail calc(1.6s * var(--tempo)) cubic-bezier(0.45, 0, 0.55, 1) infinite reverse;
+}
+.wb-logo .l-spout {
+  transform-origin: center bottom;
+  opacity: 0;
+  animation: l-spout calc(3.2s * var(--tempo)) ease-out infinite;
+}
+/* GPT 花结、混元流转：一直慢慢转。 */
+.wb-logo .l-spin {
+  animation: l-spin calc(12s * var(--tempo)) linear infinite;
+}
+.wb-logo .l-spin-slow {
+  animation: l-spin calc(9s * var(--tempo)) linear infinite;
+}
+.wb-logo .l-breathe {
+  animation: l-breathe calc(3s * var(--tempo)) ease-in-out infinite;
+}
+/* Gemini 星星：一闪一闪，小星星跟着亮。 */
+.wb-logo .l-twinkle {
+  animation: l-twinkle calc(2.6s * var(--tempo)) ease-in-out infinite;
+}
+.wb-logo .l-sparkle {
+  animation: l-sparkle calc(2.6s * var(--tempo)) ease-in-out infinite;
+}
+/* Grok 黑洞：光环带着小亮点绕圈。 */
+.wb-logo .l-orbit {
+  animation: l-spin calc(6s * var(--tempo)) linear infinite;
+}
+/* Kimi 小月亮：一跳一跳。 */
+.wb-logo .l-moon {
+  animation: l-moon calc(2.2s * var(--tempo)) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+/* 千问：一顿一顿地转三分之一圈。 */
+.wb-logo .l-step-spin {
+  animation: l-step-spin calc(4.5s * var(--tempo)) cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+/* 智谱 Z：隔一会儿闪一下。 */
+.wb-logo .l-flash {
+  animation: l-flash calc(3.2s * var(--tempo)) ease-in-out infinite;
+}
+/* MiniMax 声波：柱子上下跳。 */
+.wb-logo .l-bar {
+  animation: l-bar calc(1.2s * var(--tempo)) ease-in-out infinite;
+}
+/* Muse 无限符号：亮点沿着线跑。 */
+.wb-logo .l-trace {
+  animation: l-trace calc(3s * var(--tempo)) linear infinite;
+}
+/* 等你 / 出错：歪着头看你。 */
+.wb-logo[data-state="waiting"] > g,
+.wb-logo[data-state="error"] > g {
+  animation: l-tilt 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes l-hop {
+  0%, 40%, 100% { transform: translateY(0) scale(1, 1); }
+  10% { transform: translateY(0) scale(1.06, 0.92); }
+  22% { transform: translateY(-2.4px) scale(0.97, 1.04); }
+  32% { transform: translateY(0) scale(1.04, 0.96); }
+}
+@keyframes l-swim {
+  0%, 100% { transform: translateY(0.8px) rotate(-4deg); }
+  50% { transform: translateY(-1.6px) rotate(4deg); }
+}
+@keyframes l-look {
+  0%, 100% { translate: 0 0; }
+  30% { translate: -1px 0; }
+  55% { translate: 1px 0; }
+  80% { translate: 0 0; }
+}
+@keyframes l-tilt {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+@keyframes l-blink {
+  0%, 88%, 100% { transform: scaleY(1); }
+  92% { transform: scaleY(0.1); }
+}
+@keyframes l-wave {
+  0%, 60%, 100% { transform: translateY(0) rotate(0); }
+  20% { transform: translateY(-2px) rotate(-18deg); }
+  40% { transform: translateY(-2px) rotate(14deg); }
+}
+@keyframes l-step {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1.4px); }
+}
+@keyframes l-tail {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(16deg); }
+}
+@keyframes l-spout {
+  0%, 70% { opacity: 0; transform: translateY(2px) scale(0.6); }
+  80% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-2px) scale(1.1); }
+}
+@keyframes l-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes l-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+@keyframes l-twinkle {
+  0%, 100% { transform: scale(0.88) rotate(0deg); }
+  50% { transform: scale(1.06) rotate(12deg); }
+}
+@keyframes l-sparkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.5); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+@keyframes l-moon {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-2.6px); }
+  60% { transform: translateY(-2.6px); }
+}
+@keyframes l-step-spin {
+  0%, 30% { transform: rotate(0deg); }
+  50%, 80% { transform: rotate(120deg); }
+  100% { transform: rotate(240deg); }
+}
+@keyframes l-flash {
+  0%, 70%, 100% { opacity: 1; }
+  80% { opacity: 0.35; }
+  90% { opacity: 1; }
+}
+@keyframes l-bar {
+  0%, 100% { transform: scaleY(0.55); }
+  50% { transform: scaleY(1.1); }
+}
+@keyframes l-trace {
+  to { stroke-dashoffset: -100; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-logo *,
+  .wb-logo[data-state] > g,
+  .wb-logo[data-state] * {
+    animation: none !important;
+  }
+  .wb-logo .l-spout {
+    opacity: 0;
+  }
+}
+
+/* 设置里「自己换图标」的一格 */
+.wb-icon-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 999px;
+  padding: 0.25rem 0.35rem 0.25rem 0.25rem;
+  background: var(--color-canvas);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+/* 用户上传的自定义图标 */
+.wb-brand-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  object-fit: cover;
+}
+
+/* 抽屉（手机端侧边栏） */
+.wb-scrim {
+  background: rgb(0 0 0 / 0.28);
+  animation: wb-fade-in 200ms ease-out;
+}
+.wb-drawer {
+  animation: wb-drawer-in 280ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes wb-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wb-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+.wb-enter {
+  animation: wb-rise 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes wb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* 增强对比度：去掉半透明，描边加深 */
+@media (prefers-contrast: more) {
+  :root {
+    --color-line: light-dark(rgb(0 0 0 / 0.45), rgb(255 255 255 / 0.5)) !important;
+  }
+  .wb-card,
+  .wb-composer {
+    box-shadow: 0 0 0 1.5px var(--color-ink);
+  }
+  html.wb-vibrant .wb-sidebar {
+    background: var(--color-side);
+  }
+  .wb-dot {
+    opacity: 1;
+  }
+}
+
+/* 减少透明度：毛玻璃全部换成实色 */
+@media (prefers-reduced-transparency: reduce) {
+  html.wb-vibrant .wb-sidebar {
+    background: var(--color-side);
+  }
+}
+html.wb-solid .wb-sidebar {
+  background: var(--color-side);
+}
+
+.press {
+  transition: transform 100ms ease-out, background-color 120ms ease-out;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.drag {
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.95);
+  }
+}
+
+.bubble-enter {
+  animation: bubble-in 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press:active:not(:disabled) {
+    transform: none;
+  }
+  .bubble-enter,
+  .wb-drawer,
+  .wb-enter,
+  .wb-dot[data-state="working"]::after {
+    animation: none;
+  }
+  .wb-drawer {
+    animation: wb-fade-in 160ms ease-out;
+  }
+}
+
+/* ---------- 团队卡片 / 擅长标签 / 派活提示（0.11） ---------- */
+.wb-team-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-radius: 16px;
+  padding: 0.8rem 0.9rem;
+  background: var(--color-elevated);
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    0 1px 2px rgb(0 0 0 / 0.03);
+  transition:
+    box-shadow 160ms ease-out,
+    transform 100ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wb-team-card:hover {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-accent) 40%, var(--color-line)),
+      0 6px 18px -10px rgb(0 0 0 / 0.18);
+  }
+}
+
+/* 只读标签：擅长什么 */
+.wb-tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+  font-size: 0.733rem;
+  line-height: 1.5;
+  font-weight: 500;
+  /* 掺一点正文色：浅色下对比度从约 4.0 提到 5 以上 */
+  color: color-mix(in srgb, var(--color-accent) 80%, var(--color-ink));
+  background: color-mix(in srgb, var(--color-accent) 11%, transparent);
+}
+
+/* 可点的选择胶囊（aria-pressed 表示选中） */
+.wb-chip {
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--color-ink);
+  background: var(--color-fill);
+  box-shadow: inset 0 0 0 1px transparent;
+}
+.wb-chip[aria-pressed="true"] {
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+  font-weight: 600;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wb-chip[aria-pressed="false"]:hover {
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+}
+
+/* 输入框下方：「交给谁 · 为什么」 */
+.wb-route {
+  display: flex;
+  min-height: 1.9rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.6rem 0;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  transition: opacity 160ms ease-out;
+}
+.wb-route[data-visible="false"] {
+  opacity: 0;
+}
+
+/* 输入框下方：「交给谁」——你来选，工作台只标推荐 */
+.wb-assign {
+  padding: 0.45rem 0.25rem 0;
+}
+.wb-assign-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.wb-assign-label {
+  margin-right: 0.15rem;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+.wb-assign-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem 0.2rem 0.25rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--color-ink);
+  background: var(--color-fill);
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    background-color 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+.wb-assign-chip[aria-checked="true"] {
+  font-weight: 600;
+  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-elevated));
+  box-shadow: inset 0 0 0 1.5px var(--color-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wb-assign-chip[aria-checked="false"]:hover {
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+}
+.wb-assign-rec {
+  border-radius: 999px;
+  padding: 0 0.35rem;
+  font-size: 0.667rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--color-accent) 80%, var(--color-ink));
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+.wb-assign-why {
+  margin-top: 0.35rem;
+  padding: 0 0.35rem;
+  font-size: 0.733rem;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+@media (prefers-contrast: more) {
+  .wb-assign-chip {
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+  }
+  .wb-assign-rec {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+}
+
+/* 日常任务（Routines）一行：头像 · 名字和时间 · 跑一次 · 删掉 · 开关 */
+.wb-routine {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 12px;
+  padding: 0.45rem 0.55rem;
+  background: var(--color-canvas);
+}
+.wb-routine[data-enabled="false"] {
+  opacity: 0.6;
+}
+.wb-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  color: var(--color-muted);
+}
+.wb-icon-btn:disabled {
+  opacity: 0.4;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wb-icon-btn:not(:disabled):hover {
+    color: var(--color-ink);
+    background: var(--color-fill);
+  }
+}
+
+/* 温和提醒条：标题 + 正文，替代一整条长句 */
+.wb-notice {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  border-radius: 14px;
+  padding: 0.7rem 0.9rem;
+  background: color-mix(in srgb, var(--color-warn) 9%, var(--color-canvas));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-warn) 22%, transparent);
+}
+
+@media (prefers-contrast: more) {
+  .wb-team-card {
+    box-shadow: 0 0 0 1.5px var(--color-ink);
+  }
+  .wb-tag {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+  .wb-chip {
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+  }
+  .wb-notice {
+    box-shadow: inset 0 0 0 1.5px var(--color-warn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-route,
+  .wb-team-card {
+    transition: none;
+  }
+}
+
+/* 「你的 AI」清单 + 员工卡上的「用不了」标记（0.13） */
+.wb-ai-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 12px;
+  background: var(--color-canvas);
+  overflow: hidden;
+}
+.wb-ai-list li + li {
+  border-top: 1px solid var(--color-line);
+}
+.wb-ai-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.8rem;
+}
+.wb-ai-row[data-state="off"] .wb-brand {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.wb-ai-state {
+  font-size: 0.733rem;
+  line-height: 1.5;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--color-ok) 75%, var(--color-ink));
+}
+.wb-ai-state[data-state="off"] {
+  color: var(--color-muted);
+}
+.wb-ai-state[data-state="expired"],
+.wb-ai-state[data-state="missing"],
+.wb-down {
+  color: color-mix(in srgb, var(--color-warn) 70%, var(--color-ink));
+}
+.wb-down {
+  border-radius: 999px;
+  padding: 0 0.45rem;
+  font-size: 0.733rem;
+  line-height: 1.5;
+  font-weight: 500;
+  background: color-mix(in srgb, var(--color-warn) 12%, transparent);
+}
+.wb-team-card[data-down="true"] .wb-brand {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+@media (prefers-contrast: more) {
+  .wb-ai-state,
+  .wb-down {
+    color: var(--color-ink);
+  }
+  .wb-down {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--color-warn);
+  }
+}
+
+/* 「这次谁干了什么」接力清单 */
+.wb-relay ol {
+  margin: 0;
+  padding: 0.3rem;
+  list-style: none;
+  border-radius: 16px;
+  background: var(--color-fill);
+}
+/* 已经在卡片里的接力条不再套一层底色 */
+.wb-card .wb-relay ol {
+  background: transparent;
+}
+/* 三个座位：这次没上场的淡下去，在干的名字点亮 */
+.wb-seat[data-state="off"] {
+  opacity: 0.45;
+}
+.wb-seat[data-state="active"] > span:nth-child(2) {
+  color: var(--color-accent);
+}
+.wb-seat[data-state="stuck"] > span:nth-child(3) {
+  color: var(--color-warn);
+}
+.wb-relay-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 11px;
+  font-size: 0.8rem;
+}
+.wb-relay-row[data-state="running"] {
+  background: var(--color-elevated);
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+.wb-relay-machine {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  color: var(--color-muted);
+  background: var(--color-elevated);
+}
+
+/* 输入框外层已经有聚焦光圈，里面的文本框不再画第二圈 */
+.wb-composer textarea:focus-visible {
+  outline: none;
+}
+
+/* ---------- 项目白板（0.13） ---------- */
+.wb-board {
+  border-radius: 18px;
+  padding: 0.95rem 1rem;
+  background: var(--color-elevated);
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    0 1px 2px rgb(0 0 0 / 0.03);
+}
+.wb-board-btn {
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.733rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  background: var(--color-fill);
+}
+.wb-board-btn[aria-pressed="true"],
+.wb-board-btn:hover {
+  color: var(--color-ink);
+}
+.wb-board-md {
+  max-height: 18rem;
+  overflow: auto;
+  margin: 0;
+  border-radius: 12px;
+  padding: 0.75rem 0.85rem;
+  background: var(--color-fill);
+  font-family: var(--font-mono);
+  font-size: 0.733rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--color-ink);
+}
+@media (prefers-contrast: more) {
+  .wb-board {
+    box-shadow: 0 0 0 1.5px var(--color-ink);
+  }
+}
+
+/* 员工选模型：最新几款是一组分行列表（像系统设置），更早的版本是小圆片 */
+.wb-model-list {
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--color-fill);
+}
+.wb-model {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+.wb-model-list > li + li .wb-model {
+  box-shadow: inset 0 1px 0 var(--color-line);
+}
+.wb-model[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wb-model[aria-pressed="false"]:hover {
+    background: var(--color-fill);
+  }
+}
+@media (prefers-contrast: more) {
+  .wb-model-list {
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+  }
+  .wb-model[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 2px var(--color-accent);
+  }
+}
+
+/* 高级模式首页：一排概况数字（简单模式没有） */
+.wb-console {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+@media (min-width: 640px) {
+  .wb-console {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.wb-console-tile {
+  min-width: 0;
+  border-radius: 0.875rem;
+  background: var(--color-side);
+  padding: 0.625rem 0.75rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  button.wb-console-tile:hover {
+    background: var(--color-fill);
+  }
+}
+.wb-console-value {
+  display: block;
+  margin: 0.125rem 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+.wb-console-value[data-tone="accent"] {
+  color: var(--color-accent);
+}
+.wb-console-value[data-tone="warn"] {
+  color: var(--color-warn);
+}
+@media (prefers-contrast: more) {
+  .wb-console-tile {
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+  }
+}
+
+/* 订阅额度细条：条越长剩得越多，剩不到 20% 变橙 */
+.wb-quota-bar {
+  margin-top: 0.2rem;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-fill);
+}
+.wb-quota-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+}
+.wb-quota-bar > span[data-low="true"] {
+  background: var(--color-warn);
+}
+@media (prefers-contrast: more) {
+  .wb-quota-bar {
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+  }
+}
+
+/* 在手机上用：二维码永远白底黑码，深色模式下相机也认得出 */
+.wb-qr {
+  width: 132px;
+  height: 132px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #fff;
+}
+.wb-qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 手机上用：像装在手机里的 App，而不是网页 */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@media (pointer: coarse) {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  /* 字小于 16px 时 iPhone 点输入框会自动放大页面 */
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em) !important;
+  }
+  body {
+    overscroll-behavior-y: none;
+  }
+  .wb-main {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* 结果里的技术细节：默认收成小标签，鼠标放上去或点一下才显示原文 */
+.wb-tech {
+  display: inline-flex;
+  align-items: baseline;
+  margin: 0 0.15em;
+  padding: 0 0.45em;
+  border-radius: 6px;
+  background: var(--color-fill);
+  color: var(--color-muted);
+  font-size: 0.8em;
+  line-height: 1.6;
+  white-space: nowrap;
+  cursor: default;
+  vertical-align: baseline;
+}
+.wb-tech-real {
+  display: none;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  color: var(--color-ink);
+  white-space: normal;
+  word-break: break-all;
+}
+.wb-tech:hover .wb-tech-label,
+.wb-tech:focus .wb-tech-label {
+  display: none;
+}
+.wb-tech:hover .wb-tech-real,
+.wb-tech:focus .wb-tech-real {
+  display: inline;
+}
+.wb-tech:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+.wb-codeblock {
+  margin: 0.35em 0;
+  white-space: normal;
+}
+.wb-codeblock > summary {
+  display: inline-block;
+  cursor: pointer;
+  list-style: none;
+  padding: 0.1em 0.6em;
+  border-radius: 8px;
+  background: var(--color-fill);
+  color: var(--color-muted);
+  font-size: 0.8em;
+}
+.wb-codeblock > summary::-webkit-details-marker {
+  display: none;
+}
+.wb-codeblock pre {
+  margin-top: 0.4em;
+  max-height: 20rem;
+  overflow: auto;
+  padding: 0.75em;
+  border-radius: 10px;
+  background: var(--color-fill);
+  font-size: 0.8em;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+/* 「任务完成」横幅：从上面落下来、经验条往前走一截；升级时撒一小把彩纸。 */
+.wb-clear-wrap {
+  position: fixed;
+  inset: 16px 0 auto;
+  z-index: 80;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.wb-clear {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(380px, calc(100vw - 32px));
+  padding: 14px 18px;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: var(--color-elevated, var(--color-canvas));
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.22);
+  pointer-events: auto;
+  cursor: pointer;
+  animation: wb-clear-drop 420ms cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+.wb-clear[data-levelup="true"] {
+  border-color: color-mix(in oklab, var(--color-accent) 55%, var(--color-line));
+}
+.wb-clear-check {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--color-ok);
+  color: light-dark(#fff, #10241a);
+  animation: wb-clear-pop 420ms 120ms cubic-bezier(0.2, 0.9, 0.3, 1.6) both;
+}
+.wb-clear-kicker {
+  font-size: 0.733rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+}
+.wb-clear-title {
+  font-size: 1.067rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.wb-clear-rank {
+  margin-left: 8px;
+  font-size: 0.867rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+.wb-clear-sub {
+  margin-top: 4px;
+  font-size: 0.733rem;
+  color: var(--color-muted);
+}
+.wb-xp {
+  height: 6px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--color-fill);
+}
+.wb-xp-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transform-origin: left;
+  transform: scaleX(var(--to));
+  animation: wb-xp-grow 900ms 260ms cubic-bezier(0.3, 0.8, 0.3, 1) both;
+}
+.wb-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.wb-confetti i {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  width: 7px;
+  height: 10px;
+  border-radius: 2px;
+  background: hsl(calc(var(--i) * 26deg) 80% 60%);
+  opacity: 0;
+  animation: wb-confetti 1100ms calc(var(--i) * 18ms + 200ms) ease-out forwards;
+}
+@keyframes wb-clear-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.96);
+  }
+}
+@keyframes wb-clear-pop {
+  from {
+    transform: scale(0.3);
+  }
+}
+@keyframes wb-xp-grow {
+  from {
+    transform: scaleX(var(--from));
+  }
+}
+@keyframes wb-confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc((var(--i) - 6.5) * 26px), calc(-56px - var(--i) * 2px)) rotate(calc(var(--i) * 60deg));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-clear,
+  .wb-clear-check,
+  .wb-xp-fill {
+    animation: wb-fade 160ms ease-out;
+  }
+  .wb-confetti {
+    display: none;
+  }
+}
+@keyframes wb-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 团队时间线：一条竖线串起这次谁干了什么 */
+.wb-timeline {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wb-timeline-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 12px;
+}
+.wb-timeline:not(.is-compact) .wb-timeline-row:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(0.55rem + 13px);
+  top: calc(0.45rem + 30px);
+  bottom: -0.45rem;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--color-line);
+}
+.wb-timeline-mark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+.wb-timeline-row[data-state="working"],
+.wb-timeline-row[data-state="slow"] {
+  background: var(--color-elevated);
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+.wb-timeline-row[data-state="stuck"] {
+  background: color-mix(in srgb, var(--color-warn) 12%, transparent);
+}
+.wb-timeline-row[data-state="next"] .wb-timeline-mark {
+  opacity: 0.45;
+}
+.wb-timeline.is-compact .wb-timeline-row {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* 事后账单：像一张小票 */
+.wb-slip {
+  padding: 0.75rem 0.9rem;
+  border-radius: 14px;
+  border: 1px dashed var(--color-line);
+  background: var(--color-canvas);
+}
+@media (prefers-contrast: more) {
+  .wb-slip,
+  .wb-timeline-row[data-state="working"] {
+    border-style: solid;
+    box-shadow: 0 0 0 1px var(--color-ink);
+  }
+}
+
+/* ---------- 写出来的东西排成一页文档（0.30） ---------- */
+.wb-doc {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+.wb-doc > * + * {
+  margin-top: 0.75rem;
+}
+.wb-doc-h {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+.wb-doc-h[data-level="1"] {
+  font-size: 1.267rem;
+}
+.wb-doc-h[data-level="2"] {
+  font-size: 1.1rem;
+  margin-top: 1.1rem;
+}
+.wb-doc-h[data-level="3"] {
+  font-size: 1rem;
+  margin-top: 1rem;
+}
+.wb-doc ul,
+.wb-doc ol {
+  padding-left: 1.3rem;
+}
+.wb-doc li + li {
+  margin-top: 0.25rem;
+}
+.wb-doc li::marker {
+  color: var(--color-muted);
+}
+.wb-doc blockquote {
+  padding: 0.15rem 0 0.15rem 0.9rem;
+  border-left: 3px solid var(--color-line);
+  color: var(--color-ink);
+}
+.wb-doc hr {
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  margin: 1rem 0;
+}
+
+/* ---------- 干活时看得见（0.30） ---------- */
+.wb-live {
+  max-height: 9.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.wb-caret {
+  display: inline-block;
+  width: 0.45em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  border-radius: 1px;
+  background: var(--color-accent);
+  animation: wb-caret 1s steps(2, start) infinite;
+}
+@keyframes wb-caret {
+  to {
+    visibility: hidden;
+  }
+}
+.wb-spin {
+  animation: wb-spin 0.9s linear infinite;
+}
+@keyframes wb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-caret,
+  .wb-spin {
+    animation: none;
+  }
+}
+
+/* 任务列表的「…」菜单：从按钮下面轻轻弹出 */
+.wb-menu {
+  background: var(--color-elevated);
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    0 12px 32px -8px rgb(0 0 0 / 0.35);
+  transform-origin: top right;
+  animation: wb-menu-in 140ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes wb-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-2px);
+  }
+}
+/* 提示词增强给你看的那张小卡 */
+.wb-suggest {
+  animation: wb-menu-in 160ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  transform-origin: bottom center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-menu,
+  .wb-suggest {
+    animation: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .wb-menu {
+    box-shadow: 0 0 0 1.5px var(--color-ink);
+  }
+}
+
+/* 左边搜索框：光圈画在整个框上，不画在里面的输入框上 */
+.wb-search input:focus-visible {
+  outline: none;
+}
+.wb-search:focus-within {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+
+/* 左上角工作区：选中的那格垫一层底色 */
+.wb-ws-on {
+  background: var(--color-fill);
+  box-shadow: inset 0 0 0 0.5px var(--color-line);
+}
+@media (prefers-contrast: more) {
+  .wb-ws-on {
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  }
+}
+
+/* 接力条：任务里只有轮到的那位在动；等着的静下来、变淡；做完的跳一下、打个勾。首页上大家慢慢呼吸。 */
+.wb-relay[data-live="true"] .wb-seat:not([data-state="active"]) .wb-logo,
+.wb-relay[data-live="true"] .wb-seat:not([data-state="active"]) .wb-logo * {
+  animation: none !important;
+}
+.wb-relay[data-live="true"] .wb-seat .wb-brand {
+  transition:
+    opacity 240ms ease,
+    filter 240ms ease,
+    transform 240ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.wb-relay[data-live="true"] .wb-seat[data-state="idle"] .wb-brand,
+.wb-relay[data-live="true"] .wb-seat[data-state="off"] .wb-brand {
+  opacity: 0.45;
+  filter: saturate(0.3);
+}
+.wb-relay[data-live="true"] .wb-seat[data-state="active"] .wb-brand {
+  transform: scale(1.1);
+}
+.wb-relay[data-live="true"] .wb-seat[data-state="done"] .wb-brand {
+  animation: wb-seat-hop 460ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.wb-seat-check {
+  animation: wb-pop 360ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+@keyframes wb-seat-hop {
+  40% {
+    transform: translateY(-6px) scale(1.06);
+  }
+}
+@keyframes wb-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* 礼盒：隔一会儿晃两下；拆开时盒子放大淡出、一圈小点炸开，成品冒出来 */
+.wb-gift-box {
+  animation: wb-gift-wiggle 2.8s ease-in-out infinite;
+  transform-origin: 50% 80%;
+}
+@keyframes wb-gift-wiggle {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0);
+  }
+  76% {
+    transform: rotate(-8deg) translateY(-2px);
+  }
+  82% {
+    transform: rotate(7deg) translateY(-2px);
+  }
+  88% {
+    transform: rotate(-4deg);
+  }
+  94% {
+    transform: rotate(2deg);
+  }
+}
+.wb-gift[data-opening="true"] .wb-gift-box {
+  animation: wb-gift-open 440ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+@keyframes wb-gift-open {
+  40% {
+    transform: scale(1.18) rotate(-4deg);
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+.wb-gift-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.wb-gift-burst i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  opacity: 0;
+}
+.wb-gift-burst i:nth-child(3n + 1) {
+  background: var(--color-ok);
+}
+.wb-gift-burst i:nth-child(3n + 2) {
+  background: var(--color-warn);
+}
+.wb-gift[data-opening="true"] .wb-gift-burst i {
+  animation: wb-burst 520ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+@keyframes wb-burst {
+  0% {
+    opacity: 1;
+    transform: rotate(calc(var(--i) * 360deg / var(--n, 10))) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 360deg / var(--n, 10))) translateY(var(--burst, -46px)) scale(0.6);
+  }
+}
+.wb-reveal {
+  animation: wb-reveal 380ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes wb-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+.wb-settle[data-perfect="true"] .wb-settle-badge {
+  animation: wb-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-relay .wb-seat .wb-brand,
+  .wb-seat-check,
+  .wb-gift-box,
+  .wb-gift-burst i,
+  .wb-settle-badge {
+    animation: none !important;
+    transform: none !important;
+  }
+  .wb-reveal {
+    animation: wb-fade 200ms ease;
+  }
+}
+@keyframes wb-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- 桌面小面板：透明窗口里只画一条胶囊 ---------- */
+html.wb-mini-root,
+html.wb-mini-root body,
+html.wb-mini-root #root {
+  background: transparent !important;
+  overflow: hidden;
+}
+.wb-mini-stage {
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  padding: 8px 12px 14px;
+}
+.wb-mini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 52px;
+  padding: 0 10px 0 12px;
+  border-radius: 26px;
+  border: 0.5px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-elevated) 82%, transparent);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow:
+    0 6px 18px rgb(0 0 0 / 0.14),
+    0 1px 3px rgb(0 0 0 / 0.08);
+  cursor: default;
+  user-select: none;
+}
+.wb-mini[data-kind="gift"] {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+.wb-mini .wb-mini-hide {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.wb-mini:hover .wb-mini-hide,
+.wb-mini .wb-mini-hide:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .wb-mini .wb-mini-hide {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .wb-mini {
+    background: var(--color-elevated);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .wb-mini {
+    border: 1px solid var(--color-ink);
+  }
+}
+.wb-mini input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.wb-mini:has(input:focus-visible) {
+  border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+}
+
+/* ---------- 稀有礼盒：金色、彩虹 ---------- */
+.wb-gift[data-tier="gold"] {
+  --gold: light-dark(#a66a00, #ffcc4d);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent), 0 10px 40px -12px color-mix(in srgb, var(--gold) 55%, transparent);
+}
+.wb-gift[data-tier="gold"] .wb-gift-box {
+  background: linear-gradient(135deg, #ffe08a, #f5b301 55%, #d98a00);
+  color: #5a3a00;
+  box-shadow: 0 6px 20px -6px rgb(245 179 1 / 0.7);
+}
+.wb-gift[data-tier="gold"] .wb-gift-tier {
+  color: var(--gold);
+}
+.wb-gift[data-tier="gold"] .wb-gift-burst i {
+  background: #f5b301;
+}
+.wb-gift[data-tier="rainbow"] {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 40%, transparent), 0 12px 48px -12px rgb(168 85 247 / 0.55);
+}
+.wb-gift[data-tier="rainbow"] .wb-gift-box {
+  background: conic-gradient(from var(--hue, 0deg), #ff5f6d, #ffc371, #f9f871, #5be7a9, #4facfe, #a66cff, #ff5f6d);
+  color: #fff;
+  animation:
+    wb-gift-wiggle 2.8s ease-in-out infinite,
+    wb-rainbow-spin 4s linear infinite;
+}
+@property --hue {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes wb-rainbow-spin {
+  to {
+    --hue: 360deg;
+  }
+}
+.wb-gift[data-tier="rainbow"] .wb-gift-tier {
+  background: linear-gradient(90deg, #ff5f6d, #ffc371, #5be7a9, #4facfe, #a66cff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.wb-gift[data-tier="rainbow"] .wb-gift-burst i:nth-child(6n + 1) { background: #ff5f6d; }
+.wb-gift[data-tier="rainbow"] .wb-gift-burst i:nth-child(6n + 2) { background: #ffc371; }
+.wb-gift[data-tier="rainbow"] .wb-gift-burst i:nth-child(6n + 3) { background: #5be7a9; }
+.wb-gift[data-tier="rainbow"] .wb-gift-burst i:nth-child(6n + 4) { background: #4facfe; }
+.wb-gift[data-tier="rainbow"] .wb-gift-burst i:nth-child(6n + 5) { background: #a66cff; }
+.wb-gift[data-tier="gold"],
+.wb-gift[data-tier="rainbow"] {
+  --burst: -72px;
+}
+.wb-gift[data-tier] .wb-gift-burst i {
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+}
+.wb-gift[data-tier="normal"] .wb-gift-burst i {
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+}
+
+/* ---------- AI 员工等级：头像外面一圈 ---------- */
+.wb-seat-avatar[data-level] {
+  border-radius: 999px;
+}
+.wb-seat-avatar[data-level="2"] {
+  box-shadow: 0 0 0 2px var(--color-canvas), 0 0 0 3.5px color-mix(in srgb, var(--color-muted) 55%, transparent);
+}
+.wb-seat-avatar[data-level="3"] {
+  box-shadow: 0 0 0 2px var(--color-canvas), 0 0 0 3.5px var(--color-accent);
+}
+.wb-seat-avatar[data-level="4"],
+.wb-seat-avatar[data-level="5"] {
+  box-shadow: 0 0 0 2px var(--color-canvas), 0 0 0 3.5px #f5b301, 0 0 14px -2px rgb(245 179 1 / 0.6);
+}
+.wb-seat-avatar[data-level="6"] {
+  box-shadow: 0 0 0 2px var(--color-canvas), 0 0 16px -2px rgb(168 85 247 / 0.6);
+}
+.wb-seat-avatar[data-level="6"]::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  background: conic-gradient(from var(--hue, 0deg), #ff5f6d, #ffc371, #5be7a9, #4facfe, #a66cff, #ff5f6d);
+  z-index: -1;
+  animation: wb-rainbow-spin 6s linear infinite;
+}
+.wb-seat-crown {
+  color: #f5b301;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.25));
+}
+.wb-lv {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+.wb-flame {
+  color: light-dark(#d9480f, #ff8a3d);
+}
+.wb-flame[data-today="false"] {
+  color: var(--color-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-gift[data-tier="rainbow"] .wb-gift-box,
+  .wb-seat-avatar[data-level="6"]::before {
+    animation: none !important;
+  }
+}
+
+/* ---------- 徽章墙 ---------- */
+.wb-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 10px 4px 8px;
+  border-radius: 14px;
+  background: var(--color-fill);
+  color: var(--color-ink);
+}
+.wb-badge[data-got="false"] {
+  color: var(--color-muted);
+}
+.wb-badge-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-muted) 18%, transparent);
+  color: var(--color-muted);
+}
+.wb-badge[data-got="true"] .wb-badge-icon,
+.wb-badge-icon[data-got="true"] {
+  background: linear-gradient(135deg, #ffe08a, #f5b301);
+  color: #5a3a00;
+  box-shadow: 0 4px 12px -4px rgb(245 179 1 / 0.6);
+}
+
+/* ---------- 拿到徽章、升级：从底下弹一下 ---------- */
+.wb-toast-wrap {
+  position: fixed;
+  inset: auto 0 24px;
+  z-index: 80;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.wb-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 260px;
+  max-width: min(92vw, 380px);
+  padding: 12px 16px 12px 12px;
+  border-radius: 18px;
+  background: var(--color-elevated);
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    0 16px 40px -12px rgb(0 0 0 / 0.4);
+  animation: wb-toast-in 420ms cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+@keyframes wb-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.92);
+  }
+}
+
+/* ---------- 上周战报 ---------- */
+.wb-report {
+  background:
+    radial-gradient(120% 60% at 100% 0%, color-mix(in srgb, #a66cff 16%, transparent), transparent 70%),
+    radial-gradient(90% 50% at 0% 0%, color-mix(in srgb, #ffcc4d 14%, transparent), transparent 70%),
+    var(--color-elevated);
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    0 24px 60px -16px rgb(0 0 0 / 0.45);
+  animation: wb-toast-in 480ms cubic-bezier(0.2, 1.1, 0.4, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-toast,
+  .wb-report {
+    animation: wb-fade-in 200ms ease both;
+  }
+}
+@media (prefers-contrast: more) {
+  .wb-toast,
+  .wb-report {
+    box-shadow: 0 0 0 1.5px var(--color-ink);
+  }
+  .wb-badge[data-got="false"] {
+    color: var(--color-ink);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .wb-report {
+    background: var(--color-elevated);
+  }
+}
+
+/* ---------- 装扮盲盒：穿着的装扮 ---------- */
+/* 底纹：整页蒙一层很淡的花样，不挡点、不影响字（减少透明度、增强对比度时去掉）。 */
+:root[data-skin-pattern] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: 0.07;
+  --p: var(--color-accent);
+}
+:root[data-skin-pattern="petals"] body::after {
+  background:
+    radial-gradient(ellipse 5px 3px at 30% 30%, var(--p) 90%, transparent) 0 0 / 70px 70px,
+    radial-gradient(ellipse 3px 5px at 70% 70%, var(--p) 90%, transparent) 0 0 / 70px 70px;
+}
+:root[data-skin-pattern="paper"] body::after {
+  background: repeating-linear-gradient(0deg, var(--p) 0 1px, transparent 1px 5px);
+  opacity: 0.045;
+}
+:root[data-skin-pattern="pixel"] body::after {
+  background: conic-gradient(var(--p) 25%, transparent 0 50%, var(--p) 0 75%, transparent 0) 0 0 / 16px 16px;
+  opacity: 0.035;
+}
+:root[data-skin-pattern="stars"] body::after {
+  background:
+    radial-gradient(circle, var(--p) 1px, transparent 1.5px) 0 0 / 37px 41px,
+    radial-gradient(circle, var(--p) 1.6px, transparent 2.1px) 11px 19px / 83px 71px;
+  opacity: 0.12;
+}
+:root[data-skin-pattern="neon"] body::after {
+  background:
+    repeating-linear-gradient(90deg, var(--p) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(0deg, var(--p) 0 1px, transparent 1px 32px);
+  opacity: 0.05;
+}
+:root[data-skin-pattern="ink"] body::after {
+  --p: var(--color-ink);
+  background:
+    radial-gradient(30% 16% at 72% 100%, var(--p), transparent 72%),
+    radial-gradient(22% 12% at 88% 100%, var(--p), transparent 70%),
+    radial-gradient(18% 22% at 100% 0%, var(--p), transparent 70%),
+    radial-gradient(1.6% 1.6% at 92% 9%, var(--color-accent), transparent 100%);
+  opacity: 0.16;
+}
+:root[data-skin-pattern="gold"] body::after {
+  --p: #d4a017;
+  opacity: 0.13;
+  background:
+    linear-gradient(115deg, transparent 35%, var(--p) 50%, transparent 65%) 0 0 / 300% 100%,
+    radial-gradient(circle, var(--p) 1px, transparent 1.5px) 0 0 / 28px 28px;
+  animation: wb-skin-sheen 9s ease-in-out infinite;
+}
+:root[data-skin-pattern="aurora"] body::after {
+  background: linear-gradient(170deg, var(--p), #8b5cf6 18%, #22d3ee 30%, transparent 46%) 0 0 / 200% 200%;
+  opacity: 0.16;
+  animation: wb-skin-sheen 14s ease-in-out infinite;
+}
+@keyframes wb-skin-sheen {
+  0%,
+  100% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+}
+
+/* ② 卡片质感 */
+:root[data-skin-card="paper"] .wb-card {
+  background-image: repeating-linear-gradient(0deg, color-mix(in srgb, var(--color-ink) 3%, transparent) 0 1px, transparent 1px 4px);
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    0 2px 0 -1px color-mix(in srgb, var(--color-ink) 10%, transparent),
+    0 10px 22px -14px rgb(0 0 0 / 0.35);
+  border-radius: 6px;
+}
+:root[data-skin="kraft"] .wb-card {
+  position: relative;
+}
+:root[data-skin="kraft"] .wb-card:not(.wb-card + .wb-card)::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 22px;
+  width: 54px;
+  height: 15px;
+  background: color-mix(in srgb, #d6a373 70%, transparent);
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+:root[data-skin-card="pixel"] .wb-card,
+:root[data-skin-card="pixel"] .wb-menu {
+  border-radius: 0 !important;
+  box-shadow:
+    0 0 0 2px var(--color-ink),
+    5px 5px 0 0 color-mix(in srgb, var(--color-ink) 30%, transparent);
+}
+:root[data-skin-card="pixel"] button.bg-accent,
+:root[data-skin-card="pixel"] .wb-composer {
+  border-radius: 0 !important;
+}
+:root[data-skin-card="glow"] .wb-card,
+:root[data-skin-card="glow"] .wb-menu {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 65%, transparent),
+    0 0 22px -6px color-mix(in srgb, var(--color-accent) 80%, transparent),
+    0 0 40px -18px #22d3ee;
+}
+:root[data-skin-card="gild"] .wb-card,
+:root[data-skin-card="gild"] .wb-menu {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, #c9a227 70%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff3c4 60%, transparent),
+    0 12px 28px -14px color-mix(in srgb, #b8860b 60%, transparent);
+}
+:root[data-skin-card="glass"] .wb-card {
+  background: color-mix(in srgb, var(--color-elevated) 82%, transparent);
+  backdrop-filter: blur(12px) saturate(1.2);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 25%, var(--color-line)),
+    0 12px 30px -16px rgb(0 0 0 / 0.35);
+}
+:root[data-skin-card="soft"] .wb-card {
+  border-radius: 24px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 18%, transparent),
+    0 14px 30px -18px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+
+/* ③ 标题字体（正文不动） */
+:root[data-skin] :is(h1, h2, .t-title) {
+  font-family: var(--wb-title-font);
+}
+:root[data-skin="pixel"] h1 {
+  letter-spacing: 0.08em;
+}
+:root[data-skin="nightflight"] h1 {
+  letter-spacing: 0.12em;
+}
+:root[data-skin="neon"] h1 {
+  text-shadow: 0 0 18px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+
+/* ④ 头像上的小配饰 */
+:root[data-skin] .wb-seat-avatar::after {
+  content: var(--wb-accessory);
+  position: absolute;
+  top: -9px;
+  right: -11px;
+  font-size: 15px;
+  line-height: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.25));
+}
+
+/* ⑤ 打勾、礼盒、彩纸 */
+:root[data-skin-check="seal"] :is(.wb-seat-check, .wb-clear-check) {
+  background: var(--color-danger) !important;
+  color: #ffffff !important;
+  border-radius: 4px;
+  transform: rotate(-8deg);
+}
+:root[data-skin-check="square"] :is(.wb-seat-check, .wb-clear-check) {
+  border-radius: 0 !important;
+}
+:root[data-skin] .wb-gift:not([data-tier="gold"]):not([data-tier="rainbow"]) .wb-gift-box,
+:root[data-skin] .wb-blindbox {
+  background: var(--wb-gift-bg);
+  color: var(--wb-gift-fg);
+}
+:root[data-skin-card="pixel"] :is(.wb-gift-box, .wb-blindbox) {
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 0 color-mix(in srgb, var(--color-ink) 40%, transparent);
+}
+:root[data-skin] :is(.wb-confetti i, .wb-gift[data-tier="normal"] .wb-gift-burst i):nth-child(4n + 1) {
+  background: var(--wb-c1);
+}
+:root[data-skin] :is(.wb-confetti i, .wb-gift[data-tier="normal"] .wb-gift-burst i):nth-child(4n + 2) {
+  background: var(--wb-c2);
+}
+:root[data-skin] :is(.wb-confetti i, .wb-gift[data-tier="normal"] .wb-gift-burst i):nth-child(4n + 3) {
+  background: var(--wb-c3);
+}
+:root[data-skin] :is(.wb-confetti i, .wb-gift[data-tier="normal"] .wb-gift-burst i):nth-child(4n + 4) {
+  background: var(--wb-c4);
+}
+:root[data-skin-confetti="square"] :is(.wb-confetti i, .wb-gift-burst i) {
+  border-radius: 0;
+  width: 8px;
+  height: 8px;
+}
+:root[data-skin-confetti="petal"] :is(.wb-confetti i, .wb-gift-burst i) {
+  border-radius: 80% 0 80% 0;
+  width: 10px;
+  height: 8px;
+}
+:root[data-skin-confetti="dot"] :is(.wb-confetti i, .wb-gift-burst i) {
+  border-radius: 999px;
+  width: 7px;
+  height: 7px;
+}
+:root[data-skin-confetti="strip"] :is(.wb-confetti i, .wb-gift-burst i) {
+  border-radius: 1px;
+  width: 4px;
+  height: 13px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-skin-card="glass"] .wb-card {
+    background: var(--color-elevated);
+    backdrop-filter: none;
+  }
+}
+
+/* 盲盒本身 */
+.wb-blindbox {
+  background: linear-gradient(145deg, #2b2b33, #121216);
+  color: #f5f5f7;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 10px 30px -12px rgb(0 0 0 / 0.6);
+}
+.wb-blindbox[data-state="shaking"] {
+  animation: wb-blindbox-shake 900ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+.wb-blindbox[data-state="open"] {
+  animation: wb-gift-open 420ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+@keyframes wb-blindbox-shake {
+  10%,
+  90% {
+    transform: translateX(-1px) rotate(-2deg);
+  }
+  20%,
+  80% {
+    transform: translateX(3px) rotate(4deg);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-5px) rotate(-7deg) scale(1.04);
+  }
+  40%,
+  60% {
+    transform: translateX(5px) rotate(7deg) scale(1.04);
+  }
+}
+.wb-skin-reveal {
+  animation: wb-skin-pop 520ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes wb-skin-pop {
+  from {
+    transform: scale(0.6) translateY(12px);
+    opacity: 0;
+  }
+}
+.wb-skin-swatch {
+  background: linear-gradient(135deg, var(--sw-bl), var(--sw-bd));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+.wb-skin-cell[data-owned="false"] .wb-skin-swatch {
+  background: var(--color-fill);
+}
+.wb-skin-cell[data-wearing="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--color-accent);
+}
+.wb-skin-tier[data-tier="rare"] {
+  color: light-dark(#6d28d9, #c4b5fd);
+}
+.wb-skin-tier[data-tier="legend"] {
+  color: light-dark(#8a5a00, #f2c94c);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root[data-skin-pattern] body::after {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin-pattern] body::after,
+  .wb-blindbox[data-state],
+  .wb-skin-reveal {
+    animation: none !important;
+  }
+}
+
+/* ---------- 第 2 季：AI 品牌套装 ---------- */
+/* 底纹 */
+:root[data-skin-pattern="waves"] body::after {
+  background:
+    repeating-radial-gradient(ellipse 60px 18px at 50% 100%, transparent 0 14px, var(--p) 14px 16px) 0 100% / 120px 36px repeat-x,
+    linear-gradient(to top, var(--p), transparent 22%);
+  opacity: 0.14;
+}
+:root[data-skin-pattern="sparks"] body::after {
+  background:
+    conic-gradient(from 0deg at 50% 50%, var(--p) 0 4%, transparent 4% 21%, var(--p) 21% 29%, transparent 29% 46%, var(--p) 46% 54%, transparent 54% 71%, var(--p) 71% 79%, transparent 79% 96%, var(--p) 96%) 0 0 / 46px 46px;
+  -webkit-mask: radial-gradient(circle at 23px 23px, #000 5px, transparent 5.5px) 0 0 / 46px 46px;
+  mask: radial-gradient(circle at 23px 23px, #000 5px, transparent 5.5px) 0 0 / 46px 46px;
+  opacity: 0.16;
+}
+:root[data-skin-pattern="grid"] body::after {
+  background: radial-gradient(circle, var(--p) 1px, transparent 1.4px) 0 0 / 18px 18px;
+  opacity: 0.12;
+}
+:root[data-skin-pattern="glow"] body::after {
+  background:
+    radial-gradient(40% 35% at 85% 10%, #4f8df7, transparent 70%),
+    radial-gradient(35% 30% at 10% 90%, #d96570, transparent 70%),
+    radial-gradient(30% 30% at 60% 60%, #8e75d8, transparent 70%);
+  opacity: 0.12;
+  animation: wb-skin-sheen 16s ease-in-out infinite;
+  background-size: 140% 140%;
+}
+
+/* 接力条里的主角：套装对应的那位 AI 大一圈、带一圈光 */
+:root[data-skin-hero="deepseek"] .wb-seat[data-seat="deepseek"] .wb-seat-avatar,
+:root[data-skin-hero="claude"] .wb-seat[data-seat="lead"] .wb-seat-avatar,
+:root[data-skin-hero="openai"] .wb-seat[data-seat="codex"] .wb-seat-avatar {
+  transform: scale(1.14);
+  box-shadow:
+    0 0 0 2px var(--color-canvas),
+    0 0 0 4px var(--color-accent),
+    0 0 22px -2px color-mix(in srgb, var(--color-accent) 70%, transparent);
+}
+
+/* 吉祥物：住在右下角，输入框上面 */
+.wb-mascot {
+  position: fixed;
+  right: 28px;
+  bottom: 96px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.wb-mascot-body {
+  position: relative;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 999px;
+  cursor: pointer;
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.18));
+  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.wb-mascot-body:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+.wb-mascot-bubble {
+  pointer-events: auto;
+  max-width: 200px;
+  margin-bottom: 6px;
+  padding: 6px 11px;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--color-elevated);
+  color: var(--color-ink);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    0 8px 20px -10px rgb(0 0 0 / 0.35);
+  animation: wb-skin-pop 300ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.wb-mascot[data-mood="idle"] .wb-mascot-body {
+  animation: wb-mascot-float 4.5s ease-in-out infinite;
+}
+.wb-mascot[data-mood="typing"] .wb-mascot-body {
+  transform: translateY(-8px) rotate(-8deg) scale(1.06);
+}
+.wb-mascot[data-mood="working"] .wb-mascot-body {
+  animation: wb-mascot-busy 0.9s ease-in-out infinite;
+}
+.wb-mascot[data-mood="done"] .wb-mascot-body {
+  animation: wb-mascot-cheer 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.4) 3;
+}
+.wb-mascot[data-mood="stuck"] .wb-mascot-body {
+  animation: wb-mascot-shake 2.4s ease-in-out infinite;
+}
+@keyframes wb-mascot-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes wb-mascot-busy {
+  50% {
+    transform: translateY(-4px) rotate(3deg);
+  }
+}
+@keyframes wb-mascot-cheer {
+  40% {
+    transform: translateY(-22px) scale(1.12) rotate(-6deg);
+  }
+}
+@keyframes wb-mascot-shake {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  30% {
+    transform: rotate(-9deg);
+  }
+  20%,
+  40% {
+    transform: rotate(9deg);
+  }
+}
+
+/* 吉祥物身边的小特效：干活时、交结果时各家不一样 */
+.wb-mascot-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.wb-mascot-fx i {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  opacity: 0;
+  background: var(--color-accent);
+}
+/* 小鲸鱼：干活吐泡泡，交结果喷水 */
+.wb-mascot[data-mascot="deepseek"][data-mood="working"] .wb-mascot-fx i {
+  background: transparent;
+  border: 1.5px solid #7fa0ff;
+  animation: wb-fx-bubble 2.4s calc(var(--i) * 0.4s) ease-in infinite;
+}
+.wb-mascot[data-mascot="deepseek"][data-mood="done"] .wb-mascot-fx i {
+  background: #7fa0ff;
+  animation: wb-fx-spout 1.1s calc(var(--i) * 0.05s) ease-out 2;
+}
+/* 小怪物：干活时卡片飞来飞去，交结果冒星花 */
+.wb-mascot[data-mascot="claude"][data-mood="working"] .wb-mascot-fx i {
+  width: 10px;
+  height: 13px;
+  border-radius: 2px;
+  background: #fbf8f2;
+  box-shadow: 0 0 0 1px #d97757;
+  animation: wb-fx-card 1.8s calc(var(--i) * 0.3s) ease-in-out infinite;
+}
+.wb-mascot[data-mascot="claude"][data-mood="done"] .wb-mascot-fx i,
+.wb-mascot[data-mascot="openai"][data-mood="done"] .wb-mascot-fx i {
+  animation: wb-fx-burst 1s calc(var(--i) * 0.04s) ease-out 2;
+}
+.wb-mascot[data-mascot="claude"][data-mood="done"] .wb-mascot-fx i {
+  background: #d97757;
+  border-radius: 1px;
+}
+.wb-mascot[data-mascot="openai"][data-mood="done"] .wb-mascot-fx i {
+  background: #19c39a;
+  border-radius: 80% 0 80% 0;
+  width: 9px;
+}
+/* 星星：干活时两颗小星绕着转，交结果下流星 */
+.wb-mascot[data-mascot="gemini"][data-mood="working"] .wb-mascot-fx i:nth-child(-n + 2) {
+  width: 8px;
+  height: 8px;
+  background: #8e75d8;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: wb-fx-orbit 1.6s calc(var(--i) * -0.8s) linear infinite;
+}
+.wb-mascot[data-mascot="gemini"][data-mood="done"] .wb-mascot-fx i {
+  width: 3px;
+  height: 22px;
+  border-radius: 2px;
+  background: linear-gradient(#fff0, #ffd36e);
+  animation: wb-fx-meteor 1.1s calc(var(--i) * 0.12s) ease-in 2;
+}
+@keyframes wb-fx-bubble {
+  0% {
+    opacity: 0;
+    transform: translate(calc(var(--i) * 4px - 10px), 10px) scale(0.5);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--i) * 5px - 12px), -60px) scale(1.3);
+  }
+}
+@keyframes wb-fx-spout {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc((var(--i) - 2.5) * 14px), -70px);
+  }
+}
+@keyframes wb-fx-card {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(-30px, 20px) rotate(-20deg);
+  }
+  30%,
+  70% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--i) * 8px - 4px), -34px) rotate(15deg);
+  }
+}
+@keyframes wb-fx-burst {
+  0% {
+    opacity: 1;
+    transform: rotate(calc(var(--i) * 60deg)) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 60deg)) translateY(-56px);
+  }
+}
+@keyframes wb-fx-orbit {
+  0% {
+    opacity: 1;
+    transform: rotate(0deg) translateX(44px) rotate(0deg);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(360deg) translateX(44px) rotate(-360deg);
+  }
+}
+@keyframes wb-fx-meteor {
+  0% {
+    opacity: 0;
+    transform: translate(calc(var(--i) * 18px - 40px), -70px) rotate(-35deg);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--i) * 18px - 10px), 10px) rotate(-35deg);
+  }
+}
+@media (max-width: 899px) {
+  .wb-mascot {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-mascot-body,
+  .wb-mascot-fx i,
+  .wb-mascot-bubble {
+    animation: none !important;
+    transition: none !important;
+  }
+  .wb-mascot-fx {
+    display: none;
+  }
+}
+
+/* ---------- 学 Ian 的审美（iandaily.xyz）：灰底 + 一块白纸，黑白灰，字小，一处手写，一点俏皮 ---------- */
+/* ① 整页一层灰底，左边栏直接放在灰底上；中间内容是一块白色圆角大面板 */
+@media (min-width: 1024px) {
+  /* 深色下外圈比面板更暗，面板像一张浮起来的纸 */
+  .wb-shell {
+    background: light-dark(var(--color-side), color-mix(in srgb, var(--color-canvas) 62%, #000));
+  }
+  .wb-shell > .wb-sidebar {
+    background: transparent;
+  }
+  .wb-shell > .wb-main {
+    margin: 8px 8px 8px 0;
+    border-radius: 16px;
+    box-shadow: 0 0 0 1px var(--color-line);
+    overflow: hidden;
+  }
+  html.wb-vibrant .wb-shell {
+    background: light-dark(
+      color-mix(in srgb, var(--color-side) 88%, transparent),
+      color-mix(in srgb, color-mix(in srgb, var(--color-canvas) 62%, #000) 88%, transparent)
+    );
+  }
+}
+/* ② 选中的那一项是一颗白色小胶囊；主按钮是黑色胶囊 */
+.wb-row[aria-current="page"],
+.wb-ws-on {
+  background: var(--color-canvas);
+  box-shadow:
+    0 0 0 0.5px var(--color-line),
+    0 1px 2px rgb(0 0 0 / 0.06);
+}
+button.bg-accent {
+  border-radius: 999px;
+}
+/* ③ 卡片：细灰边，不要阴影 */
+:root:not([data-skin-card]) .wb-card {
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+/* ④ 左上角手写的名字（全站只这一处手写） */
+.wb-wordmark {
+  font-family: "Caveat", "Bradley Hand", cursive;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+/* ⑤ 你常说的：白色小胶囊歪着散放 */
+.wb-phrase {
+  background: var(--color-elevated);
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    0 2px 6px rgb(0 0 0 / 0.05);
+  transform: rotate(var(--tilt, 0deg));
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    background-color 120ms ease-out;
+}
+.wb-phrase:nth-child(4n + 1) {
+  --tilt: -3deg;
+}
+.wb-phrase:nth-child(4n + 2) {
+  --tilt: 2.5deg;
+}
+.wb-phrase:nth-child(4n + 3) {
+  --tilt: -1.5deg;
+}
+.wb-phrase:nth-child(4n + 4) {
+  --tilt: 3.5deg;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wb-phrase:hover {
+    transform: rotate(0deg) translateY(-1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-phrase {
+    transition: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .wb-phrase,
+  .wb-row[aria-current="page"] {
+    box-shadow: 0 0 0 1.5px var(--color-ink);
+  }
+}
+
+/* ---------- 额度和花销：颜色只在圆环、条和色块上 ---------- */
+:root {
+  --wb-left-ok: light-dark(#1f9d55, #30d158);
+  --wb-left-mid: light-dark(#d97706, #ffb340);
+  --wb-left-low: light-dark(#dc2626, #ff6961);
+}
+.wb-dial-track {
+  stroke: var(--color-fill);
+}
+.wb-dial-fill,
+.wb-meter > span {
+  stroke: var(--wb-left-ok);
+  background: var(--wb-left-ok);
+  transition:
+    stroke-dasharray 600ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wb-dial-fill[data-level="mid"],
+.wb-meter > span[data-level="mid"] {
+  stroke: var(--wb-left-mid);
+  background: var(--wb-left-mid);
+}
+.wb-dial-fill[data-level="low"],
+.wb-meter > span[data-level="low"] {
+  stroke: var(--wb-left-low);
+  background: var(--wb-left-low);
+}
+.wb-meter {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--color-fill);
+  overflow: hidden;
+}
+.wb-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+.wb-stack {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-fill);
+}
+.wb-stack > span {
+  min-width: 4px;
+}
+/* 包月那部分不另花钱：画成斜纹，和真花的钱分开 */
+.wb-stack > span[data-sub="true"] {
+  -webkit-mask: repeating-linear-gradient(-45deg, #000 0 3px, rgb(0 0 0 / 0.45) 3px 6px);
+  mask: repeating-linear-gradient(-45deg, #000 0 3px, rgb(0 0 0 / 0.45) 3px 6px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-dial-fill,
+  .wb-meter > span {
+    transition: none;
+  }
+}
+.wb-quota-card {
+  border-radius: 10px !important;
+}
+.wb-tag {
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: var(--color-ink);
+}
