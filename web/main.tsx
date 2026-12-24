@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 
 import { App } from "./App";
 import { applyAppearanceToDom, DEFAULT_APPEARANCE, loadCachedAppearance } from "./appearance";
-import "@fontsource/caveat/latin-500.css";
 import "./styles.css";
 import { currentLanguage, startTranslating } from "./i18n";
 

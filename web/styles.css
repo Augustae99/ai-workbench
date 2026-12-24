@@ -2523,13 +2523,13 @@ button.bg-accent {
   border-radius: 12px;
   box-shadow: 0 0 0 1px var(--color-line);
 }
-/* ④ 左上角手写的名字（全站只这一处手写） */
+/* ④ 左上角的名字：和界面同一套系统字体 */
 .wb-wordmark {
-  font-family: "Caveat", "Bradley Hand", cursive;
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.01em;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: normal;
 }
 /* ⑤ 你常说的：白色小胶囊歪着散放 */
 .wb-phrase {

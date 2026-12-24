@@ -68,8 +68,5 @@
       "icon": "build/icon.png"
     },
     "publish": null
-  },
-  "dependencies": {
-    "@fontsource/caveat": "^5.3.1"
   }
 }
